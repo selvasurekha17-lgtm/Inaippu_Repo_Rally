@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="results-header-card">
+  <div class="results-top">
+    <div>
+      <h1 class="page-title">{{ t.results_title }}</h1>
+      <p class="profile-summary-pills">
+        <span class="pill">{{ t.label_age }}: <strong>{{ profile.age }}</strong></span>
+        <span class="pill">{{ t.label_state }}: <strong>{{ profile.state }}</strong></span>
+        <span class="pill">{{ t.label_occupation }}: <strong>{{ t['occ_' + profile.occupation] }}</strong></span>
+      </p>
+    </div>
+    <a href="{{ url_for('profile') }}" class="btn btn-outline">{{ t.edit_profile_btn }}</a>
+  </div>
+
+  <div class="alert alert-info" role="note">
+    {{ t.results_disclaimer }}
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-item">
+      <label for="filter-level">{{ t.filter_level }}</label>
+      <select id="filter-level" class="form-control">
+        <option value="all">{{ t.filter_all_levels }}</option>
+        <option value="central">{{ t.filter_central }}</option>
+        <option value="state">{{ t.filter_state }}</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label for="filter-category">{{ t.filter_category }}</label>
+      <select id="filter-category" class="form-control">
+        <option value="all">{{ t.filter_all_cats }}</option>
+        <option value="farmer">{{ t.occ_farmer }}</option>
+        <option value="student">{{ t.occ_student }}</option>
+        <option value="senior_citizen">{{ t.occ_senior_citizen }}</option>
+        <option value="woman">{{ t.occ_woman }}</option>
+        <option value="business_owner">{{ t.occ_business_owner }}</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+{% set sections = [
+  ('potentially_eligible', t.status_potentially_eligible, t.status_potentially_desc, 'status-eligible'),
+  ('more_info_required', t.status_more_info_required, t.status_more_info_desc, 'status-pending'),
+  ('not_met', t.status_not_met, t.status_not_met_desc, 'status-not-met')
+] %}
+
+{% for key, heading, subheading, badge_class in sections %}
+<section class="results-group">
+  <div class="group-header">
+    <div>
+      <h2 class="group-title">
+        <span class="status-dot {{ badge_class }}" aria-hidden="true"></span>
+        {{ heading }}
+        <span class="count-badge">{{ grouped[key]|length }}</span>
+      </h2>
+      <p class="group-subtitle">{{ subheading }}</p>
+    </div>
+  </div>
+
+  {% if grouped[key] %}
+  <div class="scheme-grid">
+    {% for item in grouped[key] %}
+    {% set s = item.scheme %}
+    <article class="scheme-card" data-level="{{ s.level }}" data-category="{{ s.category }}">
+      <div class="scheme-card-top">
+        <span class="level-badge {% if s.level == 'central' %}badge-central{% else %}badge-state{% endif %}">
+          {% if s.level == 'central' %}{{ t.filter_central }}{% else %}{{ s.state }}{% endif %}
+        </span>
+        <span class="status-pill {{ badge_class }}">{{ heading }}</span>
+      </div>
+
+      <h3 class="scheme-title">{{ loc(s.name) }}</h3>
+      <p class="scheme-audience"><strong>{{ loc(s.target_audience) }}</strong></p>
+      <p class="scheme-benefit">{{ loc(s.benefit_summary) }}</p>
+
+      <div class="match-box">
+        <p class="match-reason"><strong>{{ t.why_matched }}</strong> {{ item.summary_reason }}</p>
+
+        {% if item.satisfied_conditions %}
+        <div class="match-list match-ok">
+          <strong>{{ t.satisfied_label }}:</strong>
+          <ul>
+            {% for cond in item.satisfied_conditions %}
+            <li>✓ {{ cond }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if item.missing_info_labels %}
+        <div class="match-list match-missing">
+          <strong>{{ t.missing_label }}:</strong>
+          <ul>
+            {% for miss in item.missing_info_labels %}
+            <li>? {{ miss }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if item.failed_conditions or item.excluded_conditions %}
+        <div class="match-list match-fail">
+          <strong>{{ t.failed_label }}:</strong>
+          <ul>
+            {% for fail in item.failed_conditions %}
+            <li>✕ {{ fail }}</li>
+            {% endfor %}
+            {% for excl in item.excluded_conditions %}
+            <li>✕ {{ excl }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="scheme-card-actions">
+        <a href="{{ url_for('scheme_detail', scheme_id=s.id) }}" class="btn btn-primary btn-block">
+          {{ t.view_details }} →
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-group">{{ t.no_schemes_in_group }}</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

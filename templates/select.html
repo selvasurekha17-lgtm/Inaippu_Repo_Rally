@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-card">
+  <h1 class="page-title">{{ t.select_title }}</h1>
+  <p class="page-subtitle">{{ t.select_subtitle }}</p>
+
+  <form method="POST" action="{{ url_for('select_scope') }}" id="scope-form" class="styled-form">
+    <div class="radio-card-grid">
+      <label class="radio-card">
+        <input type="radio" name="level" value="central" {% if current_level == 'central' %}checked{% endif %}>
+        <div class="radio-card-body">
+          <span class="radio-badge badge-central">🇮🇳</span>
+          <h3>{{ t.level_central }}</h3>
+          <p>{{ t.level_central_desc }}</p>
+        </div>
+      </label>
+
+      <label class="radio-card">
+        <input type="radio" name="level" value="state" {% if current_level == 'state' %}checked{% endif %}>
+        <div class="radio-card-body">
+          <span class="radio-badge badge-state">🏛️</span>
+          <h3>{{ t.level_state }}</h3>
+          <p>{{ t.level_state_desc }}</p>
+        </div>
+      </label>
+
+      <label class="radio-card">
+        <input type="radio" name="level" value="all" {% if current_level == 'all' %}checked{% endif %}>
+        <div class="radio-card-body">
+          <span class="radio-badge badge-all">✨</span>
+          <h3>{{ t.level_all }}</h3>
+          <p>{{ t.level_all_desc }}</p>
+        </div>
+      </label>
+    </div>
+
+    <div id="state-selector-group" class="form-group state-panel">
+      <label for="state-select" class="form-label">{{ t.select_state_label }}</label>
+      <select id="state-select" name="state" class="form-control">
+        {% for st in states_list %}
+        <option value="{{ st }}" {% if current_state == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <p class="form-hint">{{ t.state_tn_note }}</p>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">{{ t.btn_back }}</a>
+      <button type="submit" class="btn btn-primary btn-lg">{{ t.btn_continue }} →</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

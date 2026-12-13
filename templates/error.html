@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-card error-card">
+  <div class="error-code">{{ code }}</div>
+  <h1 class="page-title">
+    {% if code == 404 %}{{ t.err_not_found_title }}{% else %}{{ t.err_server_title }}{% endif %}
+  </h1>
+  <p class="page-subtitle">
+    {% if code == 404 %}{{ t.err_not_found_desc }}{% else %}{{ t.err_server_desc }}{% endif %}
+  </p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">{{ t.nav_home }}</a>
+</section>
+{% endblock %}

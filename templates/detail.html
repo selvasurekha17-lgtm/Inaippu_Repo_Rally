@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="breadcrumb-bar">
+  {% if session.get('profile') %}
+  <a href="{{ url_for('results') }}" class="btn btn-secondary btn-sm">← {{ t.nav_results }}</a>
+  {% else %}
+  <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">← {{ t.nav_home }}</a>
+  {% endif %}
+
+  <button type="button" id="tts-btn" class="btn btn-outline btn-sm"
+          data-lang="{{ lang }}"
+          data-play-label="🔊 {{ t.detail_tts_play }}"
+          data-stop-label="⏹ {{ t.detail_tts_stop }}"
+          data-unsupported="{{ t.detail_tts_unsupported }}">
+    🔊 {{ t.detail_tts_play }}
+  </button>
+</div>
+
+<article class="detail-card" id="tts-content">
+  <div class="scheme-card-top">
+    <span class="level-badge {% if scheme.level == 'central' %}badge-central{% else %}badge-state{% endif %}">
+      {% if scheme.level == 'central' %}{{ t.filter_central }}{% else %}{{ scheme.state }}{% endif %}
+    </span>
+    <span class="pill">{{ loc(scheme.target_audience) }}</span>
+  </div>
+
+  <h1 class="detail-title">{{ loc(scheme.name) }}</h1>
+  <p class="detail-lead">{{ loc(scheme.benefit_summary) }}</p>
+
+  {% if evaluation %}
+  <div class="detail-match-banner status-{{ evaluation.status }}">
+    <h2>{{ t.detail_your_match }}:
+      {% if evaluation.status == 'potentially_eligible' %}{{ t.status_potentially_eligible }}
+      {% elif evaluation.status == 'more_info_required' %}{{ t.status_more_info_required }}
+      {% else %}{{ t.status_not_met }}{% endif %}
+    </h2>
+    <p>{{ evaluation.summary_reason }}</p>
+  </div>
+  {% endif %}
+
+  <section class="detail-section">
+    <h2>{{ t.detail_about }}</h2>
+    <p>{{ loc(scheme.about) }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h2>{{ t.detail_benefits }}</h2>
+    <ul class="detail-list">
+      {% for b in loc(scheme.benefits_list) %}
+      <li>{{ b }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <div class="detail-two-col">
+    <section class="detail-section">
+      <h2>{{ t.detail_eligibility }}</h2>
+      <ul class="detail-list">
+        {% for cond in scheme.eligibility_conditions %}
+        <li>{{ loc(cond.label) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2>{{ t.detail_exclusions }}</h2>
+      {% if scheme.exclusion_conditions %}
+      <ul class="detail-list">
+        {% for cond in scheme.exclusion_conditions %}
+        <li>{{ loc(cond.label) }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>{{ t.detail_no_exclusions }}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="detail-section">
+    <h2>{{ t.detail_documents }}</h2>
+    <ul class="detail-list">
+      {% for doc in loc(scheme.documents) %}
+      <li>{{ doc }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="detail-section">
+    <h2>{{ t.detail_steps }}</h2>
+    <ol class="detail-steps">
+      {% for step in loc(scheme.steps) %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <div class="official-cta-box">
+    <a href="{{ scheme.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg">
+      {{ t.detail_official_btn }} ↗
+    </a>
+    <p class="source-meta">
+      <strong>{{ t.detail_source }}:</strong> {{ scheme.source }} &nbsp;|&nbsp;
+      <strong>{{ t.detail_verified }}:</strong> {{ scheme.last_verified }}
+    </p>
+  </div>
+</article>
+{% endblock %}

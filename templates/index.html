@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-card">
+  <div class="hero-badge">{{ t.welcome_badge }}</div>
+  <h1 class="hero-title">{{ t.welcome_title }}</h1>
+  <p class="hero-tagline">{{ t.tagline }}</p>
+  <p class="hero-desc">{{ t.welcome_desc }}</p>
+
+  <div class="language-panel">
+    <p class="panel-label">{{ t.choose_language }}</p>
+    <div class="language-cards">
+      {% for code, label in languages.items() %}
+      <a href="{{ url_for('set_language', lang_code=code, next=url_for('index')) }}"
+         class="lang-choice {% if lang == code %}selected{% endif %}"
+         lang="{{ code }}">
+        <span class="lang-native">{{ label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a href="{{ url_for('select_scope') }}" class="btn btn-primary btn-lg">
+      {{ t.continue_guest }}
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <p class="privacy-pill">
+    <span aria-hidden="true">🔒</span> {{ t.privacy_note }}
+  </p>
+</section>
+
+<section class="steps-section">
+  <h2 class="section-heading">{{ t.how_it_works }}</h2>
+  <div class="steps-grid">
+    <article class="info-card">
+      <div class="step-icon" aria-hidden="true">🏛️</div>
+      <h3>{{ t.step1_title }}</h3>
+      <p>{{ t.step1_desc }}</p>
+    </article>
+    <article class="info-card">
+      <div class="step-icon" aria-hidden="true">📝</div>
+      <h3>{{ t.step2_title }}</h3>
+      <p>{{ t.step2_desc }}</p>
+    </article>
+    <article class="info-card">
+      <div class="step-icon" aria-hidden="true">✅</div>
+      <h3>{{ t.step3_title }}</h3>
+      <p>{{ t.step3_desc }}</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

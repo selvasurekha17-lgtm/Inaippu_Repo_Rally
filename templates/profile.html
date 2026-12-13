@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-card">
+  <div class="profile-header">
+    <div>
+      <h1 class="page-title">{{ t.profile_title }}</h1>
+      <p class="page-subtitle">{{ t.profile_subtitle }}</p>
+    </div>
+    <div class="demo-buttons">
+      <button type="button" class="btn btn-outline btn-sm" id="demo-farmer-btn">{{ t.demo_fill_btn }}</button>
+      <button type="button" class="btn btn-outline btn-sm" id="demo-student-btn">{{ t.demo_student_btn }}</button>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('profile') }}" id="profile-form" class="styled-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="age" class="form-label">{{ t.label_age }} *</label>
+        <input type="number" id="age" name="age" min="1" max="120" required
+               class="form-control"
+               placeholder="{{ t.placeholder_age }}"
+               value="{{ profile.get('age', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="profile-state" class="form-label">{{ t.label_state }} *</label>
+        <select id="profile-state" name="state" class="form-control" required>
+          {% set active_state = profile.get('state', default_state) %}
+          {% for st in states_list %}
+          <option value="{{ st }}" {% if active_state == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="occupation" class="form-label">{{ t.label_occupation }} *</label>
+        <select id="occupation" name="occupation" class="form-control" required>
+          {% set active_occ = profile.get('occupation', 'farmer') %}
+          <option value="farmer" {% if active_occ == 'farmer' %}selected{% endif %}>{{ t.occ_farmer }}</option>
+          <option value="student" {% if active_occ == 'student' %}selected{% endif %}>{{ t.occ_student }}</option>
+          <option value="senior_citizen" {% if active_occ == 'senior_citizen' %}selected{% endif %}>{{ t.occ_senior_citizen }}</option>
+          <option value="woman" {% if active_occ == 'woman' %}selected{% endif %}>{{ t.occ_woman }}</option>
+          <option value="worker" {% if active_occ == 'worker' %}selected{% endif %}>{{ t.occ_worker }}</option>
+          <option value="business_owner" {% if active_occ == 'business_owner' %}selected{% endif %}>{{ t.occ_business_owner }}</option>
+          <option value="other" {% if active_occ == 'other' %}selected{% endif %}>{{ t.occ_other }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="conditional-box" id="conditional-fields">
+      <h2 class="conditional-title">{{ t.extra_questions_title }}</h2>
+      <p class="form-hint">{{ t.extra_questions_hint }}</p>
+
+      <div class="form-grid">
+        <div class="form-group conditional-field" data-show-for="student,woman,other">
+          <label for="gender" class="form-label">{{ t.label_gender }}</label>
+          <select id="gender" name="gender" class="form-control">
+            {% set g = profile.get('gender', 'unknown') %}
+            <option value="unknown" {% if g == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="female" {% if g == 'female' %}selected{% endif %}>{{ t.opt_female }}</option>
+            <option value="male" {% if g == 'male' %}selected{% endif %}>{{ t.opt_male }}</option>
+            <option value="other" {% if g == 'other' %}selected{% endif %}>{{ t.opt_other }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="farmer">
+          <label for="owns_cultivable_land" class="form-label">{{ t.label_cultivable_land }}</label>
+          <select id="owns_cultivable_land" name="owns_cultivable_land" class="form-control">
+            {% set v = profile.get('owns_cultivable_land', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="farmer,woman">
+          <label for="is_income_tax_payer" class="form-label">{{ t.label_tax_payer }}</label>
+          <select id="is_income_tax_payer" name="is_income_tax_payer" class="form-control">
+            {% set v = profile.get('is_income_tax_payer', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="farmer,woman">
+          <label for="is_govt_employee" class="form-label">{{ t.label_govt_employee }}</label>
+          <select id="is_govt_employee" name="is_govt_employee" class="form-control">
+            {% set v = profile.get('is_govt_employee', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="student,woman">
+          <label for="annual_family_income" class="form-label">{{ t.label_family_income }}</label>
+          <select id="annual_family_income" name="annual_family_income" class="form-control">
+            {% set v = profile.get('annual_family_income', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="below_2_5_lakh" {% if v == 'below_2_5_lakh' %}selected{% endif %}>{{ t.inc_below_2_5 }}</option>
+            <option value="2_5_to_8_lakh" {% if v == '2_5_to_8_lakh' %}selected{% endif %}>{{ t.inc_2_5_to_8 }}</option>
+            <option value="above_8_lakh" {% if v == 'above_8_lakh' %}selected{% endif %}>{{ t.inc_above_8 }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="business_owner,worker">
+          <label for="is_street_vendor" class="form-label">{{ t.label_street_vendor }}</label>
+          <select id="is_street_vendor" name="is_street_vendor" class="form-control">
+            {% set v = profile.get('is_street_vendor', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="student">
+          <label for="enrolled_higher_education" class="form-label">{{ t.label_higher_ed }}</label>
+          <select id="enrolled_higher_education" name="enrolled_higher_education" class="form-control">
+            {% set v = profile.get('enrolled_higher_education', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+
+        <div class="form-group conditional-field" data-show-for="student" data-tn-only="true">
+          <label for="studied_tn_govt_school" class="form-label">{{ t.label_tn_school }}</label>
+          <select id="studied_tn_govt_school" name="studied_tn_govt_school" class="form-control">
+            {% set v = profile.get('studied_tn_govt_school', 'unknown') %}
+            <option value="unknown" {% if v == 'unknown' %}selected{% endif %}>{{ t.opt_not_sure }}</option>
+            <option value="yes" {% if v == 'yes' %}selected{% endif %}>{{ t.opt_yes }}</option>
+            <option value="no" {% if v == 'no' %}selected{% endif %}>{{ t.opt_no }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('select_scope') }}" class="btn btn-secondary">{{ t.btn_back }}</a>
+      <button type="submit" class="btn btn-primary btn-lg" id="submit-profile-btn">{{ t.btn_find_schemes }} →</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
